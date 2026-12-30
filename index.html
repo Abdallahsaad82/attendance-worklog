@@ -42,7 +42,9 @@ h3{margin:0 0 10px}
 <button>دخول</button>
 <button type="button" id="signup">حساب جديد</button>
 </form>
+<div id="wait" class="card hide"><h3>حسابك مستني موافقة عبدالله سعد</h3><button id="out2">خروج</button></div>
 <div id="app" class="hide">
+<div id="pending" class="card hide"></div>
 <div class="card head"><div style="float:left;text-align:center;max-width:40%;font-size:13px"><img src="logo.png.jpg" alt="" onerror="this.remove()" style="max-height:56px;max-width:100%;background:#fff;border-radius:8px;padding:6px"><div>الجمعة والسبت<br>راحة أسبوعية</div></div><div style="font-weight:700">BSH Home Appliances LLC</div>
 <h3 style="margin:8px 0">سجل الحضور والانصراف</h3>
 <div style="clear:left;font-size:14px;line-height:2">وردية صباحية: من 8 صباحًا إلى 5 مساءً<br>وردية مسائية: من 5 مساءً إلى 2 صباحًا</div></div>
@@ -114,7 +116,22 @@ function fill(){
  $("cin").value=r?.check_in?.slice(0,5)||"";$("cout").value=r?.check_out?.slice(0,5)||"";$("note").value=r?.note||"";const uid=emps.find(e=>e.id===$("emp").value)?.user_id,d=$("date").value;
  $("permit").checked=!!r?.permit||leaves.some(l=>l.user_id===uid&&l.kind==="permit"&&l.status==="approved"&&d>=l.from_date&&d<=l.to_date);
 }
+async function gate(){
+ const {data:admin}=await sb.rpc("solo_admin");
+ let {data:me,error}=await sb.from("solo_members").select("*").eq("user_id",user.id).maybeSingle();
+ if(error){msg(error.message,1);return false}
+ if(!me){const x=await sb.from("solo_members").insert({user_id:user.id,email:user.email});if(x.error){msg(x.error.message,1);return false}me={approved:false}}
+ const ok=admin||me.approved;
+ $("app").className=ok?"":"hide";$("wait").className=ok?"hide":"card";
+ if(admin){
+  const {data}=await sb.from("solo_members").select("*").neq("user_id",user.id).order("approved");
+  $("pending").className=data?.length?"card":"hide";
+  $("pending").innerHTML="<h3>الأعضاء</h3>"+(data||[]).map(x=>`<p>${esc(x.email)} <button type="button" data-id="${x.user_id}" data-v="${x.approved?0:1}" style="width:auto;background:${x.approved?"#b91c1c":"#0f766e"}">${x.approved?"إيقاف":"قبول"}</button></p>`).join("");
+ }
+ return ok;
+}
 async function load(){
+ if(!await gate())return;
  const [a,b]=await Promise.all([sb.from("solo_employees").select("*").order("name"),sb.from("solo_records").select("*").order("record_date",{ascending:false})]);
  if(a.error||b.error)return msg((a.error||b.error).message,1);
  emps=a.data;recs=b.data;
@@ -206,7 +223,13 @@ $("empForm").onsubmit=async ev=>{
 const creds=()=>({email:$("email").value,password:$("pass").value});
 $("auth").onsubmit=async ev=>{ev.preventDefault();const {error}=await sb.auth.signInWithPassword(creds());if(error)msg(error.message,1)};
 $("signup").onclick=async()=>{const {error}=await sb.auth.signUp(creds());msg(error?error.message:"تم إنشاء الحساب ✓",error)};
-$("out").onclick=()=>sb.auth.signOut();
+$("pending").onclick=async ev=>{
+ const {id,v}=ev.target.dataset;if(!id)return;
+ const {error}=await sb.from("solo_members").update({approved:v==="1"}).eq("user_id",id);
+ if(error)return msg(error.message,1);
+ msg("تم ✓");load();
+};
+$("out2").onclick=$("out").onclick=()=>sb.auth.signOut();
 $("pwForm").onsubmit=async ev=>{
  ev.preventDefault();
  const {error}=await sb.auth.updateUser({password:$("newPw").value});
@@ -219,7 +242,7 @@ $("csv").onclick=()=>{
  a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(x=>x.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"}));
  a.download="attendance.csv";a.click();
 };
-sb.auth.onAuthStateChange((_,s)=>{user=s?.user;$("auth").className=user?"hide":"card";$("app").className=user?"":"hide";if(user)setTimeout(load,0)});
+sb.auth.onAuthStateChange((_,s)=>{user=s?.user;$("auth").className=user?"hide":"card";$("app").className="hide";$("wait").className="hide";if(user)setTimeout(load,0)});
 </script>
 </body>
 </html>
