@@ -1,175 +1,144 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#145a42">
 <title>الحضور والانصراف</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f6f3;color:#203b30;font-family:Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:65px}
-header{background:linear-gradient(135deg,#104b37,#207653);color:white;padding:25px 18px 30px;text-align:center;border-radius:0 0 25px 25px}
-.logo{font-size:48px;color:#c1ecd5}
-h1{font-size:23px;margin:8px 0}
-header p{font-size:13px;color:#d8eee1;margin:0}
-.container{max-width:480px;margin:auto;padding:18px}
-.card{background:white;border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 3px 13px #153b3010}
-h2{font-size:17px;margin:0 0 14px;color:#145a42}
-label{display:block;font-size:13px;margin:12px 0 7px}
-input,select{width:100%;padding:13px;border:1px solid #d9e4dc;border-radius:10px;background:#fbfdfb;font-size:15px}
-button{border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:bold;cursor:pointer}
-.primary{background:#176b50;color:white;width:100%;margin-top:13px}
-.secondary{background:#e7f2eb;color:#145a42;width:100%;margin-top:9px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#edf5ef;border-radius:12px;padding:13px;text-align:center}
-.stat small{display:block;color:#668071}
-.stat strong{display:block;font-size:21px;margin-top:8px;color:#145a42}
-.hidden{display:none}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;text-align:center;border-top:1px solid #e2eae4;color:#145a42;font-size:12px}
-footer{text-align:center;color:#145a42;font-size:12px;font-weight:bold;padding:15px}
+:root{--green:#145a42;--green2:#207653;--bg:#f2f6f3;--ink:#203b30;--muted:#668071;--line:#d9e4dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;padding-bottom:65px}
+header{background:linear-gradient(135deg,#104b37,#207653);color:#fff;text-align:center;padding:22px 16px 25px;border-radius:0 0 24px 24px}
+.logo{font-size:38px;color:#c1ecd5}h1{font-size:22px;margin:6px 0}header p{font-size:13px;color:#d8eee1;margin:0}
+.container{max-width:560px;margin:auto;padding:16px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 13px #153b3010}
+h2{font-size:17px;margin:0 0 13px;color:var(--green)}h3{font-size:14px;margin:12px 0 8px}
+label{display:block;font-size:13px;margin:11px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb;font-size:15px;color:var(--ink);font-family:inherit}
+textarea{min-height:65px;resize:vertical}button{border:0;border-radius:10px;padding:12px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit}
+.primary{background:#176b50;color:white;width:100%;margin-top:12px}.secondary{background:#e7f2eb;color:var(--green);width:100%;margin-top:8px}.danger{background:#fff0ed;color:#a43c2c;width:100%;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#edf5ef;border-radius:11px;padding:12px;text-align:center;min-width:0}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:20px;margin-top:7px;color:var(--green);overflow-wrap:anywhere}
+.hidden{display:none!important}.muted{font-size:12px;color:var(--muted);line-height:1.7}.notice{padding:11px;border-radius:10px;background:#fff7df;color:#76551a;font-size:13px;line-height:1.7;margin-top:10px}.good{background:#e8f5ec;color:#145a42}.bad{background:#fff0ed;color:#963c2c}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.section-title{margin-top:4px}.inline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+footer{text-align:center;color:var(--green);font-size:12px;font-weight:bold;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:11px;text-align:center;border-top:1px solid #e2eae4;color:var(--green);font-size:12px}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:360px){.grid{gap:7px}.stat{padding:9px}.stat strong{font-size:18px}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">◉</div>
-<h1>الحضور والانصراف</h1>
-<p>سجّل يومك وتابع ساعات عملك بسهولة</p>
-</header>
-
+<header><div class="logo">◉</div><h1>الحضور والانصراف</h1><p>سجّل يومك وتابع ساعات عملك بسهولة</p></header>
 <main class="container">
 <section id="login" class="card">
-<h2>أهلاً بك 👋</h2>
-<p>سجّل الدخول إلى حسابك</p>
-<label>البريد الإلكتروني</label>
-<input type="email" id="email" placeholder="example@email.com">
-  <input type="text" id="fullName" placeholder="الاسم بالكامل">
-<label>كلمة المرور</label>
-<input type="password" id="password" placeholder="كلمة المرور">
-<button class="primary" onclick="demoLogin()">تسجيل الدخول (معاينة)</button>
-<button class="secondary" onclick="demoRegister()">إنشاء حساب جديد (معاينة)</button>
-<p style="font-size:11px;color:#a65c35">هذه واجهة تجريبية، لم يتم ربط تسجيل الدخول بقاعدة البيانات بعد.</p>
+<h2>أهلاً بك 👋</h2><p class="muted">سجّل الدخول إلى حسابك أو أنشئ حسابًا جديدًا.</p>
+<label>البريد الإلكتروني</label><input type="email" id="email" autocomplete="email" placeholder="example@email.com">
+<div id="registerNameWrap" class="hidden"><label>الاسم بالكامل</label><input id="fullName" autocomplete="name" placeholder="الاسم بالكامل"></div>
+<label>كلمة المرور</label><input type="password" id="password" autocomplete="current-password" placeholder="كلمة المرور">
+<button class="primary" id="loginBtn" onclick="login()">تسجيل الدخول</button>
+<button class="secondary" id="registerBtn">إنشاء حساب جديد</button>
+<p id="authMessage" class="muted" aria-live="polite"></p>
 </section>
 
 <section id="home" class="hidden">
 <div class="card">
-<h2>أهلاً بك في دوامك 👋</h2>
+<div class="inline"><h2 class="section-title">أهلاً بك في دوامك 👋</h2><button class="secondary" style="width:auto;margin:0;padding:9px 12px" onclick="logout()">خروج</button></div>
+<p id="welcome" class="muted"></p>
 <div class="grid">
-<div class="stat"><small>وقت الحضور</small><strong id="inTime">--:--</strong></div>
-<div class="stat"><small>وقت الانصراف</small><strong id="outTime">--:--</strong></div>
+<div class="stat"><small>وقت الحضور اليوم</small><strong id="inTime">--:--</strong></div>
+<div class="stat"><small>وقت الانصراف اليوم</small><strong id="outTime">--:--</strong></div>
 </div>
 </div>
 
 <div class="card">
 <h2>تسجيل الدوام</h2>
-<label>نوع الوردية</label>
-<select id="shift">
-<option value="morning">صباحية (08:00 - 17:00)</option>
-<option value="evening">مسائية (17:00 - 02:00)</option>
-</select>
-<label>وقت الحضور الفعلي</label>
-<input type="time" id="checkIn" value="08:00">
-<button class="primary" onclick="saveIn()">تسجيل الحضور</button>
-<label>وقت الانصراف الفعلي</label>
-<input type="time" id="checkOut" value="17:00">
-<button class="secondary" onclick="saveOut()">تسجيل الانصراف</button>
+<label>اختر الوردية</label>
+<select id="shift" onchange="updateTimeDefaults()"><option value="morning">صباحية (08:00 صباحًا – 17:00 مساءً)</option><option value="evening">مسائية (17:00 مساءً – 02:00 صباحًا)</option></select>
+<div class="row">
+<div><label>وقت الحضور الفعلي</label><input type="time" id="checkIn"></div>
+<div><label>وقت الانصراف الفعلي</label><input type="time" id="checkOut"></div>
+</div>
+<p class="muted">اختر الوقت الفعلي الذي حدث فيه التسجيل. في الاستخدام المعتاد اترك الوقت الحالي كما هو.</p>
+<div class="row"><button class="primary" onclick="saveAttendance('in')">تسجيل الحضور</button><button class="secondary" onclick="saveAttendance('out')">تسجيل الانصراف</button></div>
+<div id="todaySummary" class="notice">لم يتم تحميل سجل اليوم بعد.</div>
 </div>
 
 <div class="card">
-<h2>ملخص اليوم</h2>
-<p id="summary">لم يتم تسجيل دوام اليوم بعد.</p>
+<h2>ملخص الشهر الحالي</h2>
+<div class="grid">
+<div class="stat"><small>أيام الحضور</small><strong id="attendanceDays">0</strong></div>
+<div class="stat"><small>أيام الغياب التقديرية</small><strong id="absenceDays">0</strong></div>
+<div class="stat"><small>أذونات الانصراف</small><strong id="permissionCount">0</strong></div>
+<div class="stat"><small>ساعات التأخير</small><strong id="delayHours">0</strong></div>
+<div class="stat"><small>المتبقي من سماح التأخير</small><strong id="delayRemaining">3:00</strong></div>
+<div class="stat"><small>إضافي الشهر</small><strong id="overtimeHours">0</strong></div>
+</div>
+<p class="muted">التأخير يُحسب بعد بداية الوردية. المسموح الشهري 3 ساعات، ويُعرض المتبقي منها. الإضافي للوردية الصباحية فقط، بعد 17:00 وحتى وقت الانصراف الفعلي.</p>
+</div>
+
+<div class="card">
+<h2>إذن انصراف</h2>
+<label>تاريخ الإذن</label><input type="date" id="permissionDate">
+<label>وقت الإذن</label><input type="time" id="permissionTime">
+<label>السبب (اختياري)</label><input id="permissionReason" maxlength="250" placeholder="سبب الإذن">
+<button class="secondary" onclick="savePermission()">تسجيل إذن الانصراف</button>
+</div>
+
+<div class="card">
+<h2>رصيد إجازاتي</h2>
+<p class="muted">أدخل رصيدك الأصلي بنفسك. مثال: 30 يومًا سنوي + 7 أيام عارضة. يتم حساب المستخدم والمتبقي من الإجازات التي تسجلها هنا.</p>
+<div class="row">
+<div><label>إجمالي السنوي</label><input type="number" id="annualTotal" min="0" step="0.5" value="0"></div>
+<div><label>إجمالي العارضة</label><input type="number" id="casualTotal" min="0" step="0.5" value="0"></div>
+</div>
+<button class="primary" onclick="saveBalances()">حفظ رصيد الإجازات</button>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><small>المتبقي السنوي</small><strong id="annualRemaining">0</strong></div>
+<div class="stat"><small>المتبقي العارض</small><strong id="casualRemaining">0</strong></div>
+</div>
+<div id="leaveAlert" class="notice hidden"></div>
+<h3>تسجيل إجازة مستخدمة</h3>
+<label>نوع الإجازة</label><select id="leaveType"><option value="annual">سنوية</option><option value="casual">عارضة</option></select>
+<div class="row"><div><label>التاريخ</label><input type="date" id="leaveDate"></div><div><label>عدد الأيام</label><input type="number" id="leaveDays" min="0.5" step="0.5" value="1"></div></div>
+<label>ملاحظة (اختياري)</label><input id="leaveNote" maxlength="250" placeholder="ملاحظة">
+<button class="secondary" onclick="saveLeave()">تسجيل الإجازة وخصمها</button>
 </div>
 </section>
 </main>
-
-<footer>فكرة وتطوير عبد الله سعد</footer>
-<nav>الحضور والانصراف · حسابك الشخصي</nav>
-
-
+<footer>فكرة وتطوير عبد الله سعد</footer><nav>الحضور والانصراف · حسابك الشخصي</nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://nxmnclzadcgjnepkgdqt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1VTn9mLXomVWyYfqVFBQ9g_cLTBnpXW";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-async function demoRegister() {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const fullName = document.getElementById('fullName').value.trim();
-
-  if (!email || !password || !fullName) {
-    alert('اكتب الاسم والبريد الإلكتروني وكلمة المرور');
-    return;
-  }
-
-  if (password.length < 6) {
-    alert('كلمة المرور يجب ألا تقل عن 6 أحرف');
-    return;
-  }
-
-  const { data, error } = await db.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: fullName }
-    }
-  });
-
-  if (error) {
-    alert('تعذر إنشاء الحساب: ' + error.message);
-    return;
-  }
-
-  alert('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها لتأكيد الحساب ثم سجّل الدخول.');
-}
-
-async function demoLogin() {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  if (!email || !password) {
-    alert('اكتب البريد الإلكتروني وكلمة المرور');
-    return;
-  }
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    alert('تعذر تسجيل الدخول: ' + error.message);
-    return;
-  }
-
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('home').classList.remove('hidden');
-}
-
-async function demoLogout() {
-  await db.auth.signOut();
-  document.getElementById('home').classList.add('hidden');
-  document.getElementById('login').classList.remove('hidden');
-}
-
-function saveIn() {
-  const t = document.getElementById('checkIn').value;
-  document.getElementById('inTime').textContent = t;
-  document.getElementById('summary').textContent =
-    'تم تسجيل الحضور الساعة ' + t;
-}
-
-function saveOut() {
-  const t = document.getElementById('checkOut').value;
-  document.getElementById('outTime').textContent = t;
-  document.getElementById('summary').textContent +=
-    ' — والانصراف الساعة ' + t;
-}
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser=null, registerMode=false;
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const timeNow=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const monthStart=()=>today().slice(0,7)+'-01';
+const mins=t=>{if(!t)return 0;const [h,m]=t.split(':').map(Number);return h*60+m};
+const fmtM=n=>{n=Math.max(0,Math.round(n||0));return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`};
+const localStamp=(date,time,nextDay=false)=>{const d=new Date(`${date}T${time}:00`);if(nextDay)d.setDate(d.getDate()+1);return d.toISOString()};
+function setAuthMessage(msg,bad=false){$('authMessage').textContent=msg;$('authMessage').className=bad?'notice bad':'muted'}
+function toggleRegister(){registerMode=!registerMode;$('registerNameWrap').classList.toggle('hidden',!registerMode);$('loginBtn').classList.toggle('hidden',registerMode);$('registerBtn').textContent=registerMode?'العودة لتسجيل الدخول':'إنشاء حساب جديد';if(registerMode){$('password').autocomplete='new-password'}else{$('password').autocomplete='current-password'}setAuthMessage('')}
+async function register(){const email=$('email').value.trim(),password=$('password').value,full_name=$('fullName').value.trim();if(!email||!password||!full_name)return setAuthMessage('اكتب الاسم والبريد وكلمة المرور.',true);if(password.length<6)return setAuthMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.',true);const {error}=await db.auth.signUp({email,password,options:{data:{full_name}}});if(error)return setAuthMessage('تعذر إنشاء الحساب: '+error.message,true);setAuthMessage('تم إرسال رسالة تأكيد إلى بريدك. افتحها ثم ارجع وسجّل الدخول.')}
+async function login(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return setAuthMessage('اكتب البريد الإلكتروني وكلمة المرور.',true);$('loginBtn').disabled=true;const {data,error}=await db.auth.signInWithPassword({email,password});$('loginBtn').disabled=false;if(error)return setAuthMessage('تعذر تسجيل الدخول: '+error.message,true);currentUser=data.user;await showHome()}
+function toggleRegisterAction(){if(registerMode)register();else toggleRegister()}
+$('registerBtn').addEventListener('click',toggleRegisterAction);
+async function logout(){await db.auth.signOut();currentUser=null;$('home').classList.add('hidden');$('login').classList.remove('hidden');setAuthMessage('تم تسجيل الخروج.')}
+async function showHome(){ $('login').classList.add('hidden');$('home').classList.remove('hidden');$('welcome').textContent=currentUser.user_metadata?.full_name||currentUser.email||''; $('checkIn').value=timeNow();$('checkOut').value=timeNow();$('permissionDate').value=today();$('permissionTime').value=timeNow();$('leaveDate').value=today();await ensureProfile();await refreshAll()}
+async function ensureProfile(){const {data,error}=await db.from('employee_profiles').select('user_id').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;if(!data){const payload={user_id:currentUser.id,full_name:currentUser.user_metadata?.full_name||currentUser.email};const {error:insertError}=await db.from('employee_profiles').insert(payload);if(insertError)throw insertError}}
+function throwFriendly(e){console.error(e);alert('تعذر الاتصال ببيانات التطبيق: '+e.message+'\\nتأكد من تنفيذ ملف setup.sql في Supabase.')}
+function updateTimeDefaults(){if($('shift').value==='morning'){$('checkIn').value='08:00';$('checkOut').value='17:00'}else{$('checkIn').value='17:00';$('checkOut').value='02:00'}}
+async function getTodayRecord(){const {data,error}=await db.from('attendance_records').select('*').eq('user_id',currentUser.id).eq('work_date',today()).maybeSingle();if(error)throwFriendly(error);return data}
+async function refreshAll(){try{const rec=await getTodayRecord();$('inTime').textContent=rec?.check_in?new Date(rec.check_in).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'--:--';$('outTime').textContent=rec?.check_out?new Date(rec.check_out).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'--:--';$('todaySummary').textContent=rec?`الوردية ${rec.shift==='morning'?'الصباحية':'المسائية'} — التأخير: ${fmtM(rec.delay_minutes)} — الإضافي: ${fmtM(rec.overtime_minutes)}`:'لم يتم تسجيل دوام اليوم بعد.';
+await refreshMonth();await refreshLeaves()}catch(e){console.error(e)}}
+async function saveAttendance(kind){if(!currentUser)return;const shift=$('shift').value,date=today(),time=$(kind==='in'?'checkIn':'checkOut').value;if(!time)return alert('اختر الوقت الفعلي أولًا.');try{let rec=await getTodayRecord();if(kind==='in'){if(rec?.check_in)return alert('تم تسجيل الحضور لهذا اليوم بالفعل.');const start=shift==='morning'?8*60:17*60;let delay=Math.max(0,mins(time)-start);if(shift==='evening'&&mins(time)<17*60)delay=0;const payload={user_id:currentUser.id,work_date:date,shift,check_in:localStamp(date,time),delay_minutes:delay};const {error}=await db.from('attendance_records').insert(payload);if(error)throw error;alert('تم حفظ الحضور الفعلي. التأخير المسجل: '+fmtM(delay));}
+else{if(!rec?.check_in)return alert('سجّل الحضور أولًا قبل الانصراف.');if(rec.check_out)return alert('تم تسجيل الانصراف لهذا اليوم بالفعل.');let outDate=date;const inDate=new Date(rec.check_in);const inM=inDate.getHours()*60+inDate.getMinutes();let outM=mins(time);let nextDay=false;if(shift==='evening'&&outM<17*60)nextDay=true;else if(outM<inM)nextDay=true;const outStamp=localStamp(outDate,time,nextDay);let overtime=0;if(rec.shift==='morning')overtime=Math.max(0,mins(time)-17*60);const {error}=await db.from('attendance_records').update({check_out:outStamp,overtime_minutes:overtime}).eq('user_id',currentUser.id).eq('work_date',date);if(error)throw error;alert('تم حفظ الانصراف. الإضافي: '+fmtM(overtime));}
+await refreshAll()}catch(e){throwFriendly(e)}}
+async function refreshMonth(){const start=monthStart(),end=today();const {data,error}=await db.from('attendance_records').select('work_date,delay_minutes,overtime_minutes').eq('user_id',currentUser.id).gte('work_date',start).lte('work_date',end);if(error)throw error;const rows=data||[];let expected=0;for(let d=new Date(start+'T12:00:00');d<=new Date(end+'T12:00:00');d.setDate(d.getDate()+1)){if(d.getDay()!==5&&d.getDay()!==6)expected++}const delay=rows.reduce((s,r)=>s+(r.delay_minutes||0),0),ot=rows.reduce((s,r)=>s+(r.overtime_minutes||0),0);const {count:pc,error:pe}=await db.from('permission_records').select('*',{count:'exact',head:true}).eq('user_id',currentUser.id).gte('permission_date',start).lte('permission_date',end);if(pe)throw pe;$('attendanceDays').textContent=rows.length;$('absenceDays').textContent=Math.max(0,expected-rows.length);$('permissionCount').textContent=pc||0;$('delayHours').textContent=fmtM(delay);$('delayRemaining').textContent=fmtM(Math.max(0,180-delay));$('overtimeHours').textContent=fmtM(ot)}
+async function savePermission(){const date=$('permissionDate').value,time=$('permissionTime').value,reason=$('permissionReason').value.trim();if(!date||!time)return alert('حدد تاريخ ووقت الإذن.');const {error}=await db.from('permission_records').insert({user_id:currentUser.id,permission_date:date,permission_time:time,reason});if(error)return throwFriendly(error);$('permissionReason').value='';alert('تم تسجيل إذن الانصراف.');await refreshMonth()}
+async function saveBalances(){const annual=Number($('annualTotal').value),casual=Number($('casualTotal').value);if(annual<0||casual<0)return alert('الرصيد لا يمكن أن يكون بالسالب.');const {error}=await db.from('employee_profiles').update({annual_leave_total:annual,casual_leave_total:casual,updated_at:new Date().toISOString()}).eq('user_id',currentUser.id);if(error)return throwFriendly(error);alert('تم حفظ رصيد الإجازات.');await refreshLeaves()}
+async function refreshLeaves(){const {data:p,error:pe}=await db.from('employee_profiles').select('annual_leave_total,casual_leave_total').eq('user_id',currentUser.id).single();if(pe)throw pe;const {data:leaves,error}=await db.from('leave_records').select('leave_type,days').eq('user_id',currentUser.id);if(error)throw error;const annualUsed=(leaves||[]).filter(x=>x.leave_type==='annual').reduce((s,x)=>s+Number(x.days),0),casualUsed=(leaves||[]).filter(x=>x.leave_type==='casual').reduce((s,x)=>s+Number(x.days),0);const annual=Math.max(0,Number(p.annual_leave_total||0)-annualUsed),casual=Math.max(0,Number(p.casual_leave_total||0)-casualUsed);$('annualTotal').value=p.annual_leave_total||0;$('casualTotal').value=p.casual_leave_total||0;$('annualRemaining').textContent=annual;$('casualRemaining').textContent=casual;let alerts=[];if(annual<=5)alerts.push('المتبقي من الإجازة السنوية '+annual+' يوم');if(casual<=5)alerts.push('المتبقي من الإجازة العارضة '+casual+' يوم');$('leaveAlert').classList.toggle('hidden',alerts.length===0);$('leaveAlert').textContent=alerts.length?'تنبيه: '+alerts.join(' — '):''}
+async function saveLeave(){const type=$('leaveType').value,date=$('leaveDate').value,days=Number($('leaveDays').value),note=$('leaveNote').value.trim();if(!date||!days||days<=0)return alert('أدخل تاريخ الإجازة وعدد الأيام.');const {data:p,error:pe}=await db.from('employee_profiles').select('annual_leave_total,casual_leave_total').eq('user_id',currentUser.id).single();if(pe)return throwFriendly(pe);const {data:ls,error:le}=await db.from('leave_records').select('leave_type,days').eq('user_id',currentUser.id);if(le)return throwFriendly(le);const used=(ls||[]).filter(x=>x.leave_type===type).reduce((s,x)=>s+Number(x.days),0),total=Number(type==='annual'?p.annual_leave_total:p.casual_leave_total);if(used+days>total)return alert('عدد الأيام أكبر من الرصيد المتبقي.');const {error}=await db.from('leave_records').insert({user_id:currentUser.id,leave_type:type,leave_date:date,days,note});if(error)return throwFriendly(error);$('leaveNote').value='';alert('تم تسجيل الإجازة وخصمها من الرصيد.');await refreshLeaves()}
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){currentUser=session.user;try{await showHome()}catch(e){console.error(e)}}})();
 </script>
-
 </body>
 </html>
