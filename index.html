@@ -1,1 +1,110 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#145a42">
+<title>الحضور والانصراف</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f3;color:#203b30;font-family:Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:65px}
+header{background:linear-gradient(135deg,#104b37,#207653);color:white;padding:25px 18px 30px;text-align:center;border-radius:0 0 25px 25px}
+.logo{font-size:48px;color:#c1ecd5}
+h1{font-size:23px;margin:8px 0}
+header p{font-size:13px;color:#d8eee1;margin:0}
+.container{max-width:480px;margin:auto;padding:18px}
+.card{background:white;border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 3px 13px #153b3010}
+h2{font-size:17px;margin:0 0 14px;color:#145a42}
+label{display:block;font-size:13px;margin:12px 0 7px}
+input,select{width:100%;padding:13px;border:1px solid #d9e4dc;border-radius:10px;background:#fbfdfb;font-size:15px}
+button{border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#176b50;color:white;width:100%;margin-top:13px}
+.secondary{background:#e7f2eb;color:#145a42;width:100%;margin-top:9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#edf5ef;border-radius:12px;padding:13px;text-align:center}
+.stat small{display:block;color:#668071}
+.stat strong{display:block;font-size:21px;margin-top:8px;color:#145a42}
+.hidden{display:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;text-align:center;border-top:1px solid #e2eae4;color:#145a42;font-size:12px}
+footer{text-align:center;color:#145a42;font-size:12px;font-weight:bold;padding:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">◉</div>
+<h1>الحضور والانصراف</h1>
+<p>سجّل يومك وتابع ساعات عملك بسهولة</p>
+</header>
+
+<main class="container">
+<section id="login" class="card">
+<h2>أهلاً بك 👋</h2>
+<p>سجّل الدخول إلى حسابك</p>
+<label>البريد الإلكتروني</label>
+<input type="email" id="email" placeholder="example@email.com">
+<label>كلمة المرور</label>
+<input type="password" id="password" placeholder="كلمة المرور">
+<button class="primary" onclick="demoLogin()">تسجيل الدخول (معاينة)</button>
+<button class="secondary" onclick="demoRegister()">إنشاء حساب جديد (معاينة)</button>
+<p style="font-size:11px;color:#a65c35">هذه واجهة تجريبية، لم يتم ربط تسجيل الدخول بقاعدة البيانات بعد.</p>
+</section>
+
+<section id="home" class="hidden">
+<div class="card">
+<h2>أهلاً بك في دوامك 👋</h2>
+<div class="grid">
+<div class="stat"><small>وقت الحضور</small><strong id="inTime">--:--</strong></div>
+<div class="stat"><small>وقت الانصراف</small><strong id="outTime">--:--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>تسجيل الدوام</h2>
+<label>نوع الوردية</label>
+<select id="shift">
+<option value="morning">صباحية (08:00 - 17:00)</option>
+<option value="evening">مسائية (17:00 - 02:00)</option>
+</select>
+<label>وقت الحضور الفعلي</label>
+<input type="time" id="checkIn" value="08:00">
+<button class="primary" onclick="saveIn()">تسجيل الحضور</button>
+<label>وقت الانصراف الفعلي</label>
+<input type="time" id="checkOut" value="17:00">
+<button class="secondary" onclick="saveOut()">تسجيل الانصراف</button>
+</div>
+
+<div class="card">
+<h2>ملخص اليوم</h2>
+<p id="summary">لم يتم تسجيل دوام اليوم بعد.</p>
+</div>
+</section>
+</main>
+
+<footer>فكرة وتطوير عبد الله سعد</footer>
+<nav>الحضور والانصراف · حسابك الشخصي</nav>
+
+<script>
+function demoLogin(){
+if(!document.getElementById('email').value || !document.getElementById('password').value){
+alert('اكتب البريد الإلكتروني وكلمة المرور أولاً');return;
+}
+document.getElementById('login').classList.add('hidden');
+document.getElementById('home').classList.remove('hidden');
+}
+function demoRegister(){
+alert('سيتم تفعيل إنشاء الحساب وربطه بالبريد الإلكتروني في الخطوة القادمة.');
+}
+function saveIn(){
+let t=document.getElementById('checkIn').value;
+document.getElementById('inTime').textContent=t;
+document.getElementById('summary').textContent='تم تسجيل الحضور الساعة '+t;
+}
+function saveOut(){
+let t=document.getElementById('checkOut').value;
+document.getElementById('outTime').textContent=t;
+document.getElementById('summary').textContent+=' — والانصراف الساعة '+t;
+}
+</script>
+</body>
+</html>
