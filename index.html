@@ -43,6 +43,7 @@ footer{text-align:center;color:#145a42;font-size:12px;font-weight:bold;padding:1
 <p>سجّل الدخول إلى حسابك</p>
 <label>البريد الإلكتروني</label>
 <input type="email" id="email" placeholder="example@email.com">
+  <input type="text" id="fullName" placeholder="الاسم بالكامل">
 <label>كلمة المرور</label>
 <input type="password" id="password" placeholder="كلمة المرور">
 <button class="primary" onclick="demoLogin()">تسجيل الدخول (معاينة)</button>
@@ -84,27 +85,91 @@ footer{text-align:center;color:#145a42;font-size:12px;font-weight:bold;padding:1
 <footer>فكرة وتطوير عبد الله سعد</footer>
 <nav>الحضور والانصراف · حسابك الشخصي</nav>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-function demoLogin(){
-if(!document.getElementById('email').value || !document.getElementById('password').value){
-alert('اكتب البريد الإلكتروني وكلمة المرور أولاً');return;
+const SUPABASE_URL = "https://nxmnclzadcgjnepkgdqt.supabase.co";
+const SUPABASE_KEY = "ضع_المفتاح_Publishable_هنا";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function demoRegister() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const fullName = document.getElementById('fullName').value.trim();
+
+  if (!email || !password || !fullName) {
+    alert('اكتب الاسم والبريد الإلكتروني وكلمة المرور');
+    return;
+  }
+
+  if (password.length < 6) {
+    alert('كلمة المرور يجب ألا تقل عن 6 أحرف');
+    return;
+  }
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: fullName }
+    }
+  });
+
+  if (error) {
+    alert('تعذر إنشاء الحساب: ' + error.message);
+    return;
+  }
+
+  alert('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها لتأكيد الحساب ثم سجّل الدخول.');
 }
-document.getElementById('login').classList.add('hidden');
-document.getElementById('home').classList.remove('hidden');
+
+async function demoLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    alert('اكتب البريد الإلكتروني وكلمة المرور');
+    return;
+  }
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    alert('تعذر تسجيل الدخول: ' + error.message);
+    return;
+  }
+
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
 }
-function demoRegister(){
-alert('سيتم تفعيل إنشاء الحساب وربطه بالبريد الإلكتروني في الخطوة القادمة.');
+
+async function demoLogout() {
+  await db.auth.signOut();
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
 }
-function saveIn(){
-let t=document.getElementById('checkIn').value;
-document.getElementById('inTime').textContent=t;
-document.getElementById('summary').textContent='تم تسجيل الحضور الساعة '+t;
+
+function saveIn() {
+  const t = document.getElementById('checkIn').value;
+  document.getElementById('inTime').textContent = t;
+  document.getElementById('summary').textContent =
+    'تم تسجيل الحضور الساعة ' + t;
 }
-function saveOut(){
-let t=document.getElementById('checkOut').value;
-document.getElementById('outTime').textContent=t;
-document.getElementById('summary').textContent+=' — والانصراف الساعة '+t;
+
+function saveOut() {
+  const t = document.getElementById('checkOut').value;
+  document.getElementById('outTime').textContent = t;
+  document.getElementById('summary').textContent +=
+    ' — والانصراف الساعة ' + t;
 }
 </script>
+
 </body>
 </html>
