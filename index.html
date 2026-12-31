@@ -39,10 +39,11 @@ h3{margin:0 0 10px}
 <h3>تسجيل الدخول</h3>
 <input id="email" type="email" placeholder="البريد الإلكتروني" required>
 <input id="pass" type="password" placeholder="كلمة المرور" minlength="6" required>
+<input id="fullName" placeholder="الاسم رباعي (للحساب الجديد)" autocomplete="name">
 <button>دخول</button>
 <button type="button" id="signup">حساب جديد</button>
 </form>
-<div id="wait" class="card hide"><h3>أهلاً بيك 🌷 حسابك قيد التفعيل، وهيشتغل معاك قريب إن شاء الله</h3><button id="out2">خروج</button></div>
+<div id="wait" class="card hide"><h3 id="waitMsg">أهلاً بيك 🌷 حسابك قيد التفعيل، وهيشتغل معاك قريب إن شاء الله</h3><button id="out2">خروج</button></div>
 <div id="app" class="hide">
 <div id="pending" class="card hide"></div>
 <div class="card head"><div style="float:left;text-align:center;max-width:40%;font-size:13px"><img src="logo.png.jpg" alt="" onerror="this.remove()" style="max-height:56px;max-width:100%;background:#fff;border-radius:8px;padding:6px"><div>الجمعة والسبت<br>راحة أسبوعية</div></div><div style="font-weight:700">BSH Home Appliances LLC</div>
@@ -120,13 +121,15 @@ async function gate(){
  const {data:admin}=await sb.rpc("solo_admin");
  let {data:me,error}=await sb.from("solo_members").select("*").eq("user_id",user.id).maybeSingle();
  if(error){msg(error.message,1);return false}
- if(!me){const x=await sb.from("solo_members").insert({user_id:user.id,email:user.email});if(x.error){msg(x.error.message,1);return false}me={approved:false}}
+ if(!me){const x=await sb.from("solo_members").insert({user_id:user.id,email:user.email,name:user.user_metadata?.full_name||null});if(x.error){msg(x.error.message,1);return false}me={approved:false}}
  const ok=admin||me.approved;
+ const w=(user.user_metadata?.full_name||"").split(" "),first=/^(عبد|أبو|ابو)$/.test(w[0])?w.slice(0,2).join(" "):w[0];
+ $("waitMsg").textContent=`أهلاً بيك${first?" يا "+first:""} 🌷 حسابك قيد التفعيل، وهيشتغل معاك قريب إن شاء الله`;
  $("app").className=ok?"":"hide";$("wait").className=ok?"hide":"card";
  if(admin){
   const {data}=await sb.from("solo_members").select("*").neq("user_id",user.id).order("approved");
   $("pending").className=data?.length?"card":"hide";
-  $("pending").innerHTML="<h3>الأعضاء</h3>"+(data||[]).map(x=>`<p>${esc(x.email)} <button type="button" data-id="${x.user_id}" data-v="${x.approved?0:1}" style="width:auto;background:${x.approved?"#b91c1c":"#0f766e"}">${x.approved?"إيقاف":"قبول"}</button></p>`).join("");
+  $("pending").innerHTML="<h3>الأعضاء</h3>"+(data||[]).map(x=>`<p>${esc(x.name)}<br>${esc(x.email)} <button type="button" data-id="${x.user_id}" data-v="${x.approved?0:1}" style="width:auto;background:${x.approved?"#b91c1c":"#0f766e"}">${x.approved?"إيقاف":"قبول"}</button></p>`).join("");
  }
  return ok;
 }
@@ -141,6 +144,7 @@ async function load(){
  $("pick").innerHTML='<option value="">+ موظف جديد</option>'+emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
  const mine=emps.find(e=>e.user_id===user.id);
  if(mine){$("pick").value=mine.id;$("pick").onchange()}
+ if(!mine&&!$("name").value)$("name").value=user.user_metadata?.full_name||"";
  fill();draw();
 }
 function draw(){
@@ -222,7 +226,12 @@ $("empForm").onsubmit=async ev=>{
 };
 const creds=()=>({email:$("email").value,password:$("pass").value});
 $("auth").onsubmit=async ev=>{ev.preventDefault();const {error}=await sb.auth.signInWithPassword(creds());if(error)msg(error.message,1)};
-$("signup").onclick=async()=>{const {error}=await sb.auth.signUp(creds());msg(error?error.message:"تم إنشاء الحساب ✓",error)};
+$("signup").onclick=async()=>{
+ const full_name=$("fullName").value.trim().replace(/\s+/g," ");
+ if(full_name.split(" ").length<4)return msg("اكتب اسمك رباعي الأول",1);
+ const {error}=await sb.auth.signUp({...creds(),options:{data:{full_name}}});
+ msg(error?error.message:"تم إنشاء الحساب ✓",error);
+};
 $("pending").onclick=async ev=>{
  const {id,v}=ev.target.dataset;if(!id)return;
  const {error}=await sb.from("solo_members").update({approved:v==="1"}).eq("user_id",id);
