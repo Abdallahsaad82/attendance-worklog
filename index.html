@@ -29,6 +29,7 @@ h3{margin:0 0 10px}
 #side{position:fixed;top:0;bottom:0;right:0;width:85%;max-width:360px;overflow:auto;background:#fff;box-shadow:0 0 0 100vmax #0008;padding:14px;z-index:9}
 #side p{border-bottom:1px solid #dde5e3;padding:6px 0;margin:0}.st{cursor:pointer}
 .p1{background:#f3e8ff;color:#7e22ce;grid-column:1/-1}
+#app.admin>.card:not(#pending):not(#pwForm):not(.head),#app.admin #csv{display:none}
 </style>
 </head>
 <body><main>
@@ -69,8 +70,8 @@ h3{margin:0 0 10px}
 <button type="button" id="del" style="background:#b91c1c">حذف اليوم ده</button>
 </form>
 <form id="empForm" class="card">
-<h3>إضافة / تعديل موظف</h3>
-<select id="pick"></select>
+<h3>بياناتي ورصيد إجازاتي</h3>
+<select id="pick" class="hide"></select>
 <div class="g">
 <input id="code" placeholder="الكود">
 <input id="name" placeholder="الاسم" required>
@@ -97,7 +98,7 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth(
 const nowTime=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
 const off=d=>[5,6].includes(new Date(d+"T12:00").getDay());
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
-let user,emps=[],recs=[],me,members=[],leaves=[];
+let isAdmin,user,emps=[],recs=[],me,members=[],leaves=[];
 let msgTimer;
 function msg(t,bad){$("msg").textContent=t;$("msg").style.color=bad?"#c00":"#0f766e";clearTimeout(msgTimer);if(!bad)msgTimer=setTimeout(()=>$("msg").textContent="",4000)}
 function calc(status,date,a,b,shift){
@@ -125,11 +126,12 @@ async function gate(){
  const ok=admin||me.approved;
  const w=(user.user_metadata?.full_name||"").split(" "),first=/^(عبد|أبو|ابو)$/.test(w[0])?w.slice(0,2).join(" "):w[0];
  $("waitMsg").textContent=`أهلاً بيك${first?" يا "+first:""} 🌷 حسابك قيد التفعيل، وهيشتغل معاك قريب إن شاء الله`;
- $("app").className=ok?"":"hide";$("wait").className=ok?"hide":"card";
+ isAdmin=!!admin;
+ $("app").className=ok?(admin?"admin":""):"hide";$("wait").className=ok?"hide":"card";
  if(admin){
   const {data}=await sb.from("solo_members").select("*").neq("user_id",user.id).order("approved");
-  $("pending").className=data?.length?"card":"hide";
-  $("pending").innerHTML="<h3>الأعضاء</h3>"+(data||[]).map(x=>`<p>${esc(x.name)}<br>${esc(x.email)} <button type="button" data-id="${x.user_id}" data-v="${x.approved?0:1}" style="width:auto;background:${x.approved?"#b91c1c":"#0f766e"}">${x.approved?"إيقاف":"قبول"}</button></p>`).join("");
+  $("pending").className="card";
+  $("pending").innerHTML=`<h3>الأعضاء المقبولين: ${(data||[]).filter(x=>x.approved).length}</h3>`+(data||[]).map(x=>`<p>${esc(x.name)}<br>${esc(x.email)} <button type="button" data-id="${x.user_id}" data-v="${x.approved?0:1}" style="width:auto;background:${x.approved?"#b91c1c":"#0f766e"}">${x.approved?"إيقاف":"قبول"}</button></p>`).join("");
  }
  return ok;
 }
@@ -138,6 +140,11 @@ async function load(){
  const [a,b]=await Promise.all([sb.from("solo_employees").select("*").order("name"),sb.from("solo_records").select("*").order("record_date",{ascending:false})]);
  if(a.error||b.error)return msg((a.error||b.error).message,1);
  emps=a.data;recs=b.data;
+ if(!isAdmin&&!emps.some(e=>e.user_id===user.id)){
+  const {error}=await sb.from("solo_employees").insert({user_id:user.id,name:user.user_metadata?.full_name||user.email.split("@")[0]});
+  if(!error)return load();
+  if(error.code!=="23505")return msg(error.message,1);
+ }
  const prev=$("emp").value;
  $("emp").innerHTML=emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
  const keep=emps.some(e=>e.id===prev)?prev:emps.find(e=>e.user_id===user.id)?.id;if(keep)$("emp").value=keep;
@@ -158,7 +165,7 @@ function draw(){
   const n=s=>m.filter(r=>r.status===s).length,y=s=>all.filter(r=>r.status===s&&r.record_date.startsWith(year)).length;
   const sum=k=>m.reduce((t,r)=>t+Number(r[k]||0),0).toFixed(2);
   return `<p><b>${esc(e.name)}</b><br>حضور ${n("present")} · تأخير ${m.filter(late).length} · غياب ${n("absent")} · أذونات ${m.filter(r=>r.permit).length}<br>سنوية ${n("leave_annual")} · مرضي ${n("leave_sick")} · عارضة ${n("leave_casual")}<br>ساعات الإضافي ${sum("overtime")}<br>${(h=>`ساعات التأخير ${(h/60).toFixed(2)} · الباقي من سماح 3 ساعات ${(Math.max(0,180-h)/60).toFixed(2)}`)(m.filter(late).reduce((t,r)=>t+(r.shift==="evening"?(mins(r.check_in)+(mins(r.check_in)<720?1440:0))-1020:mins(r.check_in)-480),0))}<br>الباقي: سنوي ${(e.annual_days??30)-y("leave_annual")} من ${e.annual_days??30} · عارضة ${(e.casual_days??7)-y("leave_casual")} من ${e.casual_days??7} · الإجمالي ${(e.annual_days??30)-y("leave_annual")+(e.casual_days??7)-y("leave_casual")}</p>`
- }).join("")||"<p>أضف نفسك الأول من «إضافة موظف».</p>";
+ }).join("")||"<p></p>";
 }
 $("status").innerHTML=Object.entries(ST).slice(0,6).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")+'<option value="leave">إجازة (قديم)</option>';
 $("date").value=today();$("month").value=today().slice(0,7);
